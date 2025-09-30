@@ -1,0 +1,58 @@
+﻿@page "/master-detail-accordion"
+@using Master_Detail1.Models
+@inject Master_Detail1.Data.ProductService ProductService
+
+<h3>Master - Detail con Acordeón (animado)</h3>
+
+<div class="accordion" id="productsAccordion">
+    @foreach (var product in products)
+    {
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="heading-@product.Id">
+                <button class="accordion-button @(expandedProductId == product.Id ? "" : "collapsed")"
+                        type="button"
+                        @onclick="() => ToggleDetail(product.Id)"
+                        aria-expanded="@(expandedProductId == product.Id ? "true" : "false")"
+                        aria-controls="collapse-@product.Id">
+                    @product.Nombre
+                </button>
+            </h2>
+            <div id="collapse-@product.Id"
+                 class="accordion-collapse collapse @(expandedProductId == product.Id ? "show" : "")"
+                 aria-labelledby="heading-@product.Id"
+                 data-bs-parent="#productsAccordion">
+                <div class="accordion-body">
+                    <div class="row">
+                        <!-- Info -->
+                        <div class="col-md-8">
+                            <p><b>Categoría:</b> @product.Categoria</p>
+                            <p><b>Precio:</b> $@product.Precio</p>
+                        </div>
+                        <!-- Imagen -->
+                        <div class="col-md-4 text-center">
+                            <img src="@product.ImagenUrl" class="img-fluid rounded shadow" alt="@product.Nombre" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private List<Product> products = new();
+    private int? expandedProductId;
+
+    protected override void OnInitialized()
+    {
+        products = ProductService.GetProducts();
+    }
+
+    private void ToggleDetail(int productId)
+    {
+        if (expandedProductId == productId)
+            expandedProductId = null; // cierra si ya está abierto
+        else
+            expandedProductId = productId; // abre este
+    }
+}

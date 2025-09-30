@@ -1,0 +1,17 @@
+﻿@page "/"
+
+@inject NavigationManager Navigation
+
+@code {
+    private bool _navigated = false;
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender && !_navigated)
+        {
+            _navigated = true;
+            // Redirigir a la página Master-Detail con acordeón
+            Navigation.NavigateTo("/master-detail-accordion", true);
+        }
+    }
+}

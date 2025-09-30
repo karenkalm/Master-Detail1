@@ -1,0 +1,53 @@
+﻿@page "/products"
+@using Master_Detail1.Models
+@inject Master_Detail1.Data.ProductService ProductService
+
+<h3>Productos</h3>
+
+<div class="row">
+    <!-- Master: Lista de productos -->
+    <div class="col-4">
+        <ul class="list-group">
+            @foreach (var product in products)
+            {
+                <li class="list-group-item @(selectedProduct?.Id == product.Id ? "active" : "")"
+                    @onclick="() => SelectProduct(product)">
+                    @product.Nombre
+                </li>
+            }
+        </ul>
+    </div>
+
+    <!-- Detail: Detalles del producto seleccionado -->
+    <div class="col-8">
+        @if (selectedProduct != null)
+        {
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">@selectedProduct.Nombre</h5>
+                    <p class="card-text">Categoría: @selectedProduct.Categoria</p>
+                    <p class="card-text">Precio: $@selectedProduct.Precio</p>
+                </div>
+            </div>
+        }
+        else
+        {
+            <p><em>Selecciona un producto de la lista.</em></p>
+        }
+    </div>
+</div>
+
+@code {
+    private List<Product> products = new();
+    private Product? selectedProduct;
+
+    protected override void OnInitialized()
+    {
+        products = ProductService.GetProducts();
+    }
+
+    private void SelectProduct(Product product)
+    {
+        selectedProduct = product;
+    }
+}

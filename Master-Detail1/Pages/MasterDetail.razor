@@ -1,0 +1,54 @@
+﻿@page "/master-detail-tree"
+@using Master_Detail1.Models
+@inject Master_Detail1.Data.ProductService ProductService
+
+<h3>Master - Detail (tipo árbol)</h3>
+
+<div class="list-group">
+    @foreach (var product in products)
+    {
+        <div class="list-group-item">
+            <div class="d-flex justify-content-between align-items-center">
+                <strong>@product.Nombre</strong>
+                <button class="btn btn-sm btn-link" @onclick="() => ToggleDetail(product.Id)">
+                    @(expandedProductId == product.Id ? "▲ Ocultar" : "▼ Ver detalle")
+                </button>
+            </div>
+
+            @if (expandedProductId == product.Id)
+            {
+                <div class="mt-2 p-2 border rounded bg-light">
+                    <div class="row">
+                        <!-- Info -->
+                        <div class="col-md-8">
+                            <p><b>Categoría:</b> @product.Categoria</p>
+                            <p><b>Precio:</b> $@product.Precio</p>
+                        </div>
+                        <!-- Imagen -->
+                        <div class="col-md-4 text-center">
+                            <img src="@product.ImagenUrl" class="img-fluid rounded shadow" alt="@product.Nombre" />
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private List<Product> products = new();
+    private int? expandedProductId;
+
+    protected override void OnInitialized()
+    {
+        products = ProductService.GetProducts();
+    }
+
+    private void ToggleDetail(int productId)
+    {
+        if (expandedProductId == productId)
+            expandedProductId = null; // Si ya está abierto, lo cierra
+        else
+            expandedProductId = productId; // Expande solo ese
+    }
+}
